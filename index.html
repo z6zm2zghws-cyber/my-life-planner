@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f1ed">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My Life">
+<link rel="manifest" href="manifest.json">
+<title>My Life Manager</title>
+<style>
+:root{--bg:#f7f1ed;--paper:#fffdfa;--ink:#403b39;--muted:#8c817b;--pink:#d9a9aa;--green:#a9b9a1;--line:#eee4de;--shadow:0 8px 28px #6e514014}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;padding:env(safe-area-inset-top) 16px calc(88px + env(safe-area-inset-bottom));}
+main{max-width:680px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 12px}.brand{font-size:13px;letter-spacing:.15em;color:var(--muted)}.date{font-size:12px;color:var(--muted)}
+h1{font-size:27px;margin:8px 0 4px;font-weight:650}.sub{color:var(--muted);font-size:13px;margin:0 0 18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:17px;margin:12px 0;box-shadow:var(--shadow)}
+.section-title{display:flex;justify-content:space-between;align-items:center;font-weight:650;margin-bottom:12px}.small{font-size:12px;color:var(--muted);font-weight:400}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fbf5f1;border-radius:15px;padding:14px}.stat b{font-size:23px;display:block;margin-top:5px}.stat span{font-size:12px;color:var(--muted)}
+button{border:0;border-radius:13px;padding:12px 14px;background:#ead4d1;color:#514342;font-weight:600;font-size:14px;cursor:pointer}button.secondary{background:#f3eeea}button.green{background:#e2e9df}button.danger{background:#f7e8e6;color:#895c59}.full{width:100%}
+input,textarea,select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;outline:none}textarea{min-height:90px;resize:vertical}.formrow{display:flex;gap:8px;margin:8px 0}.formrow>*{min-width:0}.task{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{width:19px;height:19px;accent-color:#a8b99f}.task.done .taskname{text-decoration:line-through;color:#aaa}.taskname{flex:1;font-size:14px}.tag{font-size:10px;color:#8c7770;background:#f5ece7;padding:4px 7px;border-radius:20px}
+nav{position:fixed;bottom:0;left:0;right:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));background:#fffdf9ed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;z-index:4}nav button{background:transparent;color:#8d817c;flex:1;max-width:130px;padding:9px 4px;font-size:11px}nav button.active{background:#f3e6e2;color:#5e4846}
+.page{display:none}.page.active{display:block}.mood{display:flex;gap:7px}.mood button{flex:1;background:#f5f0eb;padding:12px 4px}.mood button.selected{background:#e7d1cd;outline:2px solid #d5aaa5}
+.chatbubble{background:#f5f0eb;padding:13px;border-radius:14px;font-size:14px;line-height:1.7;margin:8px 0}.muted{color:var(--muted);font-size:12px;line-height:1.6}.empty{color:#a69b95;font-size:13px;padding:12px 0}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand">MY LIFE MANAGER</div><div class="date" id="today"></div></header>
+<section id="home" class="page active">
+<h1>おかえりなさい ☁️</h1><p class="sub" id="greeting">今日も、できるところから。</p>
+<div class="card"><div class="section-title">今日のようす <span class="small" id="progressText">0 / 0 完了</span></div><div class="grid"><div class="stat"><span>今日のタスク</span><b id="taskCount">0</b></div><div class="stat"><span>完了したこと</span><b id="doneCount">0</b></div></div><div style="height:8px;background:#f0e9e4;border-radius:9px;margin-top:14px;overflow:hidden"><div id="progress" style="height:100%;width:0;background:#a9b9a1;border-radius:9px"></div></div></div>
+<div class="card"><div class="section-title">今日のタスク <button class="secondary" onclick="showPage('tasks')">すべて見る</button></div><div id="homeTasks"></div></div>
+<div class="card"><div class="section-title">今日のチェックイン</div><p class="small">今の気分に近いものを選んでね。</p><div class="mood" id="moods"><button data-mood="元気">😊<br>元気</button><button data-mood="ふつう">🙂<br>ふつう</button><button data-mood="疲れた">😮‍💨<br>疲れた</button><button data-mood="しんどい">🌧️<br>しんどい</button></div><p class="muted" id="moodSaved"></p></div>
+<div class="card"><div class="section-title">今日のひとこと</div><div id="dailyTip">完璧にこなすより、ひとつ始められたら十分。</div></div>
+</section>
+<section id="tasks" class="page"><h1>タスク管理</h1><p class="sub">やることを小さく分けて、ひとつずつ。</p>
+<div class="card"><div class="section-title">タスクを追加</div><input id="taskInput" placeholder="例：英語のワークを2ページ進める"><div class="formrow"><select id="category"><option>勉強</option><option>学校・生徒会</option><option>生活</option><option>趣味</option><option>その他</option></select><input id="taskTime" type="time" aria-label="時間"></div><button class="full" onclick="addTask()">＋ 追加する</button></div>
+<div class="card"><div class="section-title">今日のリスト <span class="small" id="taskSummary"></span></div><div id="allTasks"></div></div></section>
+<section id="routine" class="page"><h1>生活の記録</h1><p class="sub">自分を責めずに、調子を知るための記録。</p>
+<div class="card"><div class="section-title">睡眠</div><div class="formrow"><label style="flex:1">寝た時間<input id="sleep" type="time"></label><label style="flex:1">起きた時間<input id="wake" type="time"></label></div><button class="full green" onclick="saveRoutine()">記録する</button><p class="muted" id="routineSaved"></p></div>
+<div class="card"><div class="section-title">今日できたこと</div><textarea id="win" placeholder="小さなことでもOK。例：帰宅後に制服を着替えた"></textarea><button class="full" onclick="saveWin()">記録する</button></div>
+<div class="card"><div class="section-title">最近の記録</div><div id="history" class="muted">まだ記録はありません。</div></div></section>
+<section id="相談" class="page"><h1>相談室</h1><p class="sub">頭の中を整理して、次の一歩を一緒に考えよう。</p>
+<div class="card"><div class="section-title">今、相談したいこと</div><select id="topic"><option>予定が多くて整理できない</option><option>勉強を始められない</option><option>疲れて何もしたくない</option><option>生活リズムを整えたい</option><option>気持ちを整理したい</option><option>その他</option></select><textarea id="consultText" placeholder="今の状況を自由に書いてね。"></textarea><button class="full" onclick="相談する()">整理を手伝って</button><div id="advice" class="hidden"><div class="chatbubble" id="adviceText"></div><button class="secondary full" onclick="copyAdvice()">文章をコピー</button></div><p class="muted">この相談室は入力内容を端末内で整理する簡易サポートです。AIとのリアルタイム会話や専門的な相談窓口の代わりではありません。</p></div>
+<div class="card"><div class="section-title">予定が崩れたとき</div><p class="muted">全部を取り返そうとせず、「今日必要なこと」と「明日でよいこと」に分けてみよう。</p><button class="full green" onclick="document.getElementById('topic').value='予定が多くて整理できない';document.getElementById('consultText').value='予定が崩れてしまいました。今日絶対に必要なことだけに絞りたいです。';相談する()">予定を整理する</button></div>
+</section>
+<section id="settings" class="page"><h1>設定</h1><p class="sub">自分に合う使い方に調整。</p><div class="card"><div class="section-title">表示名</div><input id="username" placeholder="名前（任意）"><button class="full" style="margin-top:8px" onclick="saveName()">保存</button></div><div class="card"><div class="section-title">データについて</div><p class="muted">このアプリのタスクや記録は、このブラウザの端末内に保存されます。別の端末とは自動同期されません。ブラウザのデータを消すと記録も消える場合があります。</p><button class="danger full" onclick="clearData()">すべてのデータを削除</button></div><div class="muted">My Life Manager · version 1.0</div></section>
+</main>
+<nav><button class="active" data-page="home" onclick="showPage('home')">⌂<br>ホーム</button><button data-page="tasks" onclick="showPage('tasks')">✓<br>タスク</button><button data-page="routine" onclick="showPage('routine')">♡<br>生活記録</button><button data-page="相談" onclick="showPage('相談')">☁<br>相談室</button><button data-page="settings" onclick="showPage('settings')">⚙<br>設定</button></nav>
+<script>
+const $=id=>document.getElementById(id), key='mylife_v1';
+let data=JSON.parse(localStorage.getItem(key)||'{"tasks":[],"records":[],"moods":{},"name":""}');
+const today=()=>new Date().toLocaleDateString('sv-SE');
+function save(){localStorage.setItem(key,JSON.stringify(data));render()}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));}
+function addTask(){let t=$('taskInput').value.trim();if(!t)return;data.tasks.push({id:Date.now(),text:t,cat:$('category').value,time:$('taskTime').value,done:false,date:today()});$('taskInput').value='';$('taskTime').value='';save()}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function deleteTask(id){data.tasks=data.tasks.filter(x=>x.id!==id);save()}
+function taskHTML(t){return `<div class="task ${t.done?'done':''}"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><span class="taskname">${esc(t.text)} ${t.time?'<span class=small>'+t.time+'</span>':''}</span><span class="tag">${esc(t.cat)}</span><button class="secondary" style="padding:7px 9px" onclick="deleteTask(${t.id})">×</button></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let ts=data.tasks.filter(t=>t.date===today()),done=ts.filter(t=>t.done).length;$('taskCount').textContent=ts.length;$('doneCount').textContent=done;$('progressText').textContent=`${done} / ${ts.length} 完了`;$('progress').style.width=(ts.length?done/ts.length*100:0)+'%';$('homeTasks').innerHTML=ts.length?ts.slice(0,4).map(taskHTML).join(''):'<div class="empty">今日のタスクはまだありません。</div>';$('allTasks').innerHTML=ts.length?ts.map(taskHTML).join(''):'<div class="empty">タスクを追加してみよう。</div>';$('taskSummary').textContent=`${done}/${ts.length} 完了`;$('today').textContent=new Date().toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'short'});$('greeting').textContent=(data.name?data.name+'さん、':'')+'今日も、できるところから。';$('username').value=data.name||'';let m=data.moods[today()];document.querySelectorAll('.mood button').forEach(b=>b.classList.toggle('selected',b.dataset.mood===m));$('moodSaved').textContent=m?'今日の気分：'+m:'';$('history').innerHTML=data.records.slice(-5).reverse().map(r=>`<p>・${esc(r.date)}：${esc(r.win||'記録のみ')} ${r.sleep?'（睡眠 '+esc(r.sleep)+' → '+esc(r.wake)+'）':''}</p>`).join('')||'まだ記録はありません。'}
+document.querySelectorAll('.mood button').forEach(b=>b.onclick=()=>{data.moods[today()]=b.dataset.mood;save()});
+function saveRoutine(){let s=$('sleep').value,w=$('wake').value;let r=data.records.find(x=>x.date===today())||{date:today()};r.sleep=s;r.wake=w;if(!data.records.includes(r))data.records.push(r);save();$('routineSaved').textContent='記録しました。'}
+function saveWin(){let r=data.records.find(x=>x.date===today())||{date:today()};r.win=$('win').value.trim();if(!data.records.includes(r))data.records.push(r);save();$('win').value=''}
+function 相談する(){let topic=$('topic').value,detail=$('consultText').value.trim();let intro=detail?'書いてくれた内容をもとに、':'まずは、';let advice='【相談の整理】\n'+intro+'「'+topic+'」について考えてみよう。\n\n① 今すぐ必要なことを1つだけ選ぶ。\n② それを10〜15分でできる小さな行動にする。\n③ 残りは、期限を確認して明日以降に置いて大丈夫。\n\n'+(detail?'今の状況：'+detail+'\n\n':'')+'まずは「最初の5分でできること」を決めてみてね。疲れが強い日は休むことも大切な予定だよ。';$('adviceText').textContent=advice;$('advice').classList.remove('hidden')}
+function copyAdvice(){navigator.clipboard?.writeText($('adviceText').textContent)}
+function saveName(){data.name=$('username').value.trim();save()}
+function clearData(){if(confirm('すべての記録を削除しますか？この操作は取り消せません。')){localStorage.removeItem(key);data={tasks:[],records:[],moods:{},name:''};render()}}
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
